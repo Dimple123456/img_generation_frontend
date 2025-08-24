@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Image Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: black;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .image-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .controls {
+      display: flex;
+      width: 100%;
+      max-width: 1500px;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 20px;
+      font-size: 20px;
+      border: 1px solid #ccc;
+      border-radius: 35px;
+      background-color: rgb(26, 30, 31);
+      color: white;
+      width: 100%;
+
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #downloadBtn {
+      background: #28a745;
+    }
+
+    #downloadBtn:hover {
+      background: #1e7e34;
+    }
+
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Image Display Area -->
+     <h3 style="color: white;">Image will generate here</h3>
+    <div class="image-container">
+      <p id="loadingText" style="color:white; display:none;">⏳ Loading...</p>
+      <img  id="generatedImage" src="" >
+      
+    </div>
+
+    <!-- Input & Buttons -->
+    <div class="controls">
+      <input id="promptInput" type="text" placeholder="Enter your prompt...">
+      <button onclick="generateImage()">Generate</button>
+      <button id="downloadBtn" onclick="downloadImage()" disabled>Download</button>
+    </div>
+  </div>
+
+  <script>
+    async function generateImage() {
+  const prompt = document.getElementById("promptInput").value;
+  if (!prompt) {
+    alert("Please enter a prompt!");
+    return;
+  }
+
+  const loadingText = document.getElementById("loadingText");
+  const imgElement = document.getElementById("generatedImage");
+  const downloadBtn = document.getElementById("downloadBtn");
+
+  // Reset previous image and show loading
+  imgElement.src = "";
+  loadingText.style.display = "block";
+  downloadBtn.disabled = true;
+
+  try {
+    const response = await fetch("http://localhost:5000/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+    if (data.imageUrl) {
+      imgElement.src = `data:image/png;base64,${data.imageUrl}`;
+      downloadBtn.disabled = false;
+    }
+  } catch (error) {
+    console.error("Error:", error);
+    alert("Failed to generate image.");
+  } finally {
+    // Hide loading when done
+    loadingText.style.display = "none";
+  }
+}
+
+    function downloadImage() {
+      const imgElement = document.getElementById("generatedImage");
+      if (!imgElement.src) return;
+
+      const a = document.createElement("a");
+      a.href = imgElement.src;
+      a.download = "generated-image.png";
+      a.click();
+    }
+  </script>
+</body>
+</html>
